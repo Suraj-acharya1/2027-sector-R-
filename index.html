@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 Planner</title>
+<style>
+:root{--bg:#0d1117;--bg2:#0d1117;--card:#161b22;--card2:#21262d;--line:#30363d;--tx:#e6edf3;--mu:#8b949e;--ac:#1f6feb;--ac2:#58a6ff;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--r:8px}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+a{color:var(--ac2);text-decoration:none}a:hover{text-decoration:underline}
+header{position:sticky;top:0;z-index:20;background:rgba(22,27,34,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 16px}
+.hrow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;max-width:1100px;margin:0 auto}
+h1{font-size:20px;margin:0;letter-spacing:.3px}h1 small{display:block;font-size:12px;color:var(--mu);font-weight:400}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:transparent;border:1px solid var(--line);color:var(--mu);padding:7px 13px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px}
+nav button.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+.stats{display:flex;gap:14px;font-size:13px;color:var(--mu)}.stats b{color:var(--tx);font-size:17px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.card h3{margin:0 0 4px;font-size:16px}.card .hint{color:var(--mu);font-size:13px;margin:0 0 10px}
+.wide{grid-column:1/-1}
+.title{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}
+.title h2{margin:0;font-size:22px;flex:1;min-width:220px}
+.btn{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer;font:inherit;font-size:14px}
+.btn:hover{border-color:var(--ac)}.btn.pri{background:#238636;color:#fff;border-color:rgba(240,246,252,.1);font-weight:600}.btn.pri:hover{background:#2ea043}
+.btn.sm{padding:3px 9px;font-size:12px}.btn.x{background:transparent;border:0;color:var(--mu);padding:2px 6px}.btn.x:hover{color:var(--bad)}
+input[type=text],input[type=date],textarea,select{background:#0d1117;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;width:100%}
+textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--ac);outline-offset:0}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ok);flex:none;margin-top:2px;cursor:pointer}
+.row{display:flex;gap:10px;align-items:flex-start;padding:8px 8px;border-radius:10px;cursor:pointer}
+.row:hover{background:rgba(177,186,196,.08)}
+.row.on{opacity:.72}.row.on .t{text-decoration:line-through;text-decoration-color:var(--mu)}
+.row .t{flex:1}.row small{display:block;color:var(--mu);font-size:12.5px}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--line);color:var(--mu);border-radius:999px;padding:0 8px;margin-right:4px}
+.tag.must{border-color:var(--warn);color:var(--warn)}.tag.light{border-color:var(--ok);color:var(--ok)}
+.bar{height:8px;background:#0d1117;border:1px solid var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac2)}
+.bar.ok i{background:var(--ok)}
+form.add{display:flex;gap:8px;margin-top:8px}
+.banner{border:1px solid var(--warn);background:rgba(255,180,84,.1);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.banner.bd{border-color:#db61a2;background:rgba(219,97,162,.12);font-size:16px}
+.pre{border:1px dashed var(--ac);color:var(--ac2);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:13px}
+.muted{color:var(--mu)}.ok{color:var(--ok)}.small{font-size:12.5px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.dtile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:left;color:var(--tx);cursor:pointer;font:inherit;min-height:86px}
+.dtile:hover{border-color:var(--ac)}.dtile.today{border-color:var(--ac2);box-shadow:0 0 0 1px var(--ac2)}.dtile.off{opacity:.35;pointer-events:none}
+.dtile .n{font-size:20px;font-weight:700}.dtile .s{font-size:12px;color:var(--mu)}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,13px);grid-auto-columns:13px;gap:3px;overflow-x:auto;padding-bottom:6px}
+.heat i{border-radius:2px;background:#161b22;border:1px solid #21262d}
+.heat i.l1{background:#0e4429}.heat i.l2{background:#006d32}.heat i.l3{background:#26a641}.heat i.l4{background:#39d353}.heat i.o{opacity:0;border:0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid #21262d;padding:4px 5px;text-align:center}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bg2);min-width:170px}
+.cell{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);background:#0d1117;cursor:pointer;padding:0;color:#ffffff;font-size:13px;line-height:1}
+.cell.on{background:var(--ok);border-color:var(--ok)}.cell.auto{cursor:default}.cell.off{opacity:.25;pointer-events:none}.cell.we{border-color:#484f58}
+.scroll{overflow-x:auto}
+details{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:rgba(22,27,34,.6)}
+summary{cursor:pointer;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}summary b{flex:1;min-width:200px}
+details .in{padding:2px 8px 10px}
+.rng{display:flex;gap:10px;align-items:center;font-size:13px}.rng input{accent-color:var(--ac)}
+.skill{padding:10px 0;border-bottom:1px solid #21262d}
+.chips a{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 11px;margin:3px 4px 3px 0;font-size:13px;background:#0d1117}
+.sub{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.trow{display:flex;gap:8px;align-items:center;margin:3px 0}.trow input[type=checkbox]{margin:0}.trow .tt{background:transparent;border-color:transparent;padding:5px 8px}.trow .tt:hover{border-color:var(--line)}.trow .tt.dn{text-decoration:line-through;color:var(--mu)}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.mh{font-size:12px;color:var(--mu);text-align:center;padding:2px}
+.mcell{min-height:92px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 5px;text-align:left;color:var(--tx);cursor:pointer;font:inherit;font-size:12px;overflow:hidden}.mcell:hover{border-color:var(--ac2)}.mcell.today{border-color:var(--ac2);box-shadow:0 0 0 1px var(--ac2)}.mcell.off{opacity:.3;pointer-events:none}.mcell b{font-size:13px}.mcell .it{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mu);margin-top:1px}.mcell .it.ev{color:var(--warn)}.mcell .it.dn{text-decoration:line-through}
+.guide h4{margin:12px 0 4px}.guide p,.guide li{margin:3px 0}
+footer{max-width:1100px;margin:6px auto 40px;padding:0 16px;color:var(--mu);font-size:12.5px}
+@media(max-width:640px){.days{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.dtile{padding:5px;min-height:70px}.dtile .n{font-size:15px}.stats{width:100%;justify-content:space-between}}
+</style>
+</head>
+<body>
+<header><div class="hrow">
+  <h1>My 2027 Planner<small id="sub"></small></h1>
+  <nav id="nav"></nav>
+  <div class="stats" id="stats"></div>
+</div></header>
+<main id="app"><noscript>This planner needs JavaScript (it runs fully in your browser).</noscript></main>
+<footer id="foot"></footer>
+
+<script>
+"use strict";
+/* ============================ DATA ============================ */
+const YEAR=2027, KEY='planner2027.template.v1';
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+const GOALS=[];
+/* ---- where I stand: self-rating ---- */
+const SCALE=["0 never seen it","1 know the words","2 can follow a tutorial","3 can do a small task alone","4 can build it & explain it to others","5 could teach it / production quality"];
+
+
+/* ============================ STATE ============================ */
+const PRE_START='2026-12-28', END='2027-12-31';
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const inRange=s=>s>=PRE_START&&s<=END;
+const clamp=s=>s<PRE_START?PRE_START:(s>END?END:s);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mondayOf=s=>{const d=pd(s);return ds(addDays(d,-((d.getDay()+6)%7)))};
+const weekNo=m=>Math.round((pd(m)-pd(PRE_START))/(7*864e5))+1;
+const LAST_MON=mondayOf(END);
+const fmtLong=s=>{const d=pd(s);return DOW[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()};
+const fmtShort=s=>{const d=pd(s);return d.getDate()+' '+MON[d.getMonth()].slice(0,3)};
+
+const NOW=new Date(), REAL=ds(NOW), LIVE=inRange(REAL), TODAY=clamp(REAL);
+let storageOK=true;
+const HABITS0=[
+ {id:'study',t:"Study / practice 30 min"},
+ {id:'move',t:"Exercise 20 min"},
+ {id:'read',t:"Read 15 min"},
+ {id:'sleep',t:"Sleep 7 hours"},
+ {id:'water',t:"Drink enough water"}];
+function defaults(){return{hv:2,habits:HABITS0.map(x=>Object.assign({},x)),
+ h:{},cus:{},mt:{},pj:{},tt:{},dtpl:[],wtpl:[{id:'wrev',t:'Weekly review: what went well, what to change?'},{id:'wplan',t:'Plan next week: pick the top 3'}],sk:[],projList:[],lists:{a:{name:'Main study session',icon:'📚',hint:'Your daily learning block — even 10 minutes counts and keeps the chain alive.',items:[]},b:{name:'Second list (optional)',icon:'🗺️',hint:'Another subject or goal. The next unticked item shows here each day.',items:[]}},ev:[],notes:{},course:{},rm:{},wk:{},goals:{},cg:[],skills:{},mom:'',momLabel:"Birthday"}}
+function load(){try{const r=localStorage.getItem(KEY);if(r)return Object.assign(defaults(),JSON.parse(r))}catch(e){storageOK=false}return defaults()}
+let S=load(), IDX=null;
+function save(){IDX=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOK=false}}
+
+/* ---- derived numbers ---- */
+function index(){
+ if(IDX)return IDX;
+ const t={},st={};let total=0;
+ const add=(d,study)=>{t[d]=(t[d]||0)+1;total++;if(study)st[d]=1};
+ const hid={};S.habits.forEach(h=>hid[h.id]=1);
+ for(const d in S.h)for(const id in S.h[d])if(S.h[d][id]&&hid[id])add(d,0);
+ for(const d in S.cus)S.cus[d].forEach(c=>{if(c.done)add(d,0)});
+ for(const k in S.course)add(S.course[k],1);
+ for(const k in S.rm)add(S.rm[k],1);
+ for(const d in (S.tt||{}))for(const id in S.tt[d])if(S.tt[d][id]&&S.dtpl.some(x=>x.id===id))add(d,0);
+ let wkT=0;for(const w in S.wk){const o=S.wk[w];wkT+=Object.keys(o.done||{}).filter(k=>o.done[k]).length+(o.tasks||[]).filter(x=>x.done).length}
+ let pjT=0;for(const k in (S.pj||{}))if(S.pj[k])pjT++;
+ let mtT=0;for(const k in (S.mt||{}))S.mt[k].forEach(x=>{if(x.done)mtT++});
+ let gT=Object.keys(S.goals).filter(k=>S.goals[k]).length;S.cg.forEach(g=>g.ms.forEach(m=>{if(m.done)gT++}));
+ IDX={t:t,st:st,total:total+wkT+gT+mtT+pjT,daily:total,wkT:wkT+mtT,gT:gT,pjT:pjT};return IDX}
+function streak(){
+ const I=index();let cur=0,d=pd(TODAY);
+ if(!I.st[ds(d)])d=addDays(d,-1);
+ while(inRange(ds(d))&&I.st[ds(d)]){cur++;d=addDays(d,-1)}
+ let best=0,run=0;for(let x=pd(PRE_START);ds(x)<=END;x=addDays(x,1)){if(I.st[ds(x)]){run++;best=Math.max(best,run)}else run=0}
+ return{cur:cur,best:best}}
+function studiedDays(){return Object.keys(index().st).filter(inRange).length}
+function daysSoFar(){return LIVE?Math.max(0,Math.round((pd(TODAY)-pd('2027-01-01'))/864e5)+1):0}
+function habitCount(id){let n=0;for(const d in S.h)if(S.h[d][id]&&inRange(d))n++;return n}
+const goalPct=()=>0;
+function eventsOn(d){
+ const out=[];const md=d.slice(5);
+ if(S.mom&&S.mom===md)out.push({id:'mom',t:"🎂 "+S.momLabel,bd:1});
+ S.ev.forEach(e=>{if(e.date===d||(e.yearly&&e.date.slice(5)===md&&d>=e.date))out.push({id:e.id,t:e.t,bd:/birthday|🎂/i.test(e.t),own:1})});
+ return out}
+
+/* ============================ UI HELPERS ============================ */
+let V={tab:'today',date:TODAY,wk:mondayOf(TODAY),month:Math.max(0,Math.min(11,pd(TODAY).getFullYear()===YEAR?pd(TODAY).getMonth():0)),learn:'course'};
+try{const h=location.hash.slice(1);if(['today','week','month','habits','projects','year','learn','skills','help'].includes(h))V.tab=h}catch(e){}
+const TABS=[['today','Today'],['week','This week'],['month','Month'],['habits','Habits'],['projects','Projects'],['year','Year & goals'],['learn','Study lists'],['skills','Skills'],['help','How to use']];
+const chk=(c,attrs,label,sub,cls)=>`<label class="row ${c?'on':''} ${cls||''}"><input type="checkbox" ${attrs} ${c?'checked':''}><span class="t">${label}${sub?`<small>${sub}</small>`:''}</span></label>`;
+const trow=(t,tg,ed,del)=>`<div class="trow"><input type="checkbox" ${t.done?'checked':''} ${tg}><input type="text" class="tt ${t.done?'dn':''}" value="${esc(t.t)}" ${ed}><button class="btn x" ${del} title="delete">✕</button></div>`;
+const addAny=(d)=>`<form class="add" data-f="addany" style="flex-wrap:wrap"><input type="date" name="d" style="width:auto" value="${d}" min="${PRE_START}" max="${END}"><input type="text" name="t" placeholder="Task for that date…" required style="flex:1;min-width:160px"><button class="btn pri">Add task</button></form>`;
+const bar=(p,cls)=>`<div class="bar ${cls||''}"><i style="width:${Math.round(Math.max(0,Math.min(1,p))*100)}%"></i></div>`;
+const pct=p=>Math.round(p*100)+'%';
+const extA=(u,t)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t||'open ↗')}</a>`:'';
+
+/* ============================ VIEWS ============================ */
+function chrome(){
+ const I=index(),st=streak();
+ document.getElementById('sub').textContent=LIVE?(TODAY<'2027-01-01'?'Pre-season — official start Fri 1 Jan 2027':'Today is '+fmtLong(TODAY)):'Year planner 2027';
+ document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${V.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}">${t[1]}</button>`).join('');
+ document.getElementById('stats').innerHTML=`<span>Boxes ticked<br><b>${I.total}</b></span><span>Today<br><b>${I.t[V.date]||0}</b></span><span>Streak<br><b>${st.cur}🔥</b></span>`;
+ document.getElementById('foot').innerHTML=(storageOK?'Saved automatically in this browser on this computer. ':'<b style="color:var(--warn)">⚠ This browser is blocking saving. Use Year &amp; goals → Backup to keep your data.</b> ')+'Make a backup now and then (Year &amp; goals → Backup). No account, no subscription.'}
+
+function vToday(){
+ const d=V.date,I=index(),ev=eventsOn(d);
+ const dt=pd(d),yr=dt.getFullYear()===YEAR;
+ const doy=Math.round((dt-pd('2027-01-01'))/864e5)+1;
+ let h=`<div class="title"><h2>${fmtLong(d)} <span class="muted small">${yr?'· day '+doy+' of 365':'· pre-season'} · week ${weekNo(mondayOf(d))}</span></h2>
+ <button class="btn" data-a="day" data-v="-1">◀</button><button class="btn" data-a="gototoday">Today</button><button class="btn" data-a="day" data-v="1">▶</button>
+ <input type="date" style="width:auto" value="${d}" min="${PRE_START}" max="${END}" data-c="gotodate"></div>`;
+ if(d<'2027-01-01')h+=`<div class="pre">Pre-season: your year officially starts Friday 1 January 2027. You can already tick boxes — they count.</div>`;
+ ev.forEach(e=>h+=`<div class="banner ${e.bd?'bd':''}">${esc(e.t)} ${e.own?`<button class="btn x" data-a="delev" data-id="${e.id}" title="remove">✕</button>`:''}</div>`);
+ h+='<div class="grid">';
+ h+=trackCard('a',d)+trackCard('b',d);
+ const tpl=S.dtpl.filter(x=>x.days.includes(String(dt.getDay())));
+ if(tpl.length){h+=`<div class="card"><h3>🔁 Daily template</h3><p class="hint">Repeats automatically on the days you choose. <a href="#" data-a="tab" data-v="habits">Edit templates</a></p>`+tpl.map(x=>chk(!!(S.tt[d]&&S.tt[d][x.id]),`data-c="tt" data-d="${d}" data-id="${x.id}"`,esc(x.t))).join('')+'</div>'}
+ /* habits */
+ h+=`<div class="card"><h3>✅ Habits</h3><p class="hint">Small, boring, daily. <a href="#" data-a="tab" data-v="habits">Edit the list</a></p>`;
+ S.habits.forEach(x=>h+=chk(!!(S.h[d]&&S.h[d][x.id]),`data-c="hab" data-d="${d}" data-id="${x.id}"`,esc(x.t)));
+ h+='</div>';
+ /* tasks */
+ const tasks=S.cus[d]||[];
+ h+=`<div class="card"><h3>📝 Today's tasks &amp; top 3</h3><p class="hint">Anything special for this day — exam, assignment, errand.</p>`;
+ tasks.forEach(t=>h+=trow(t,`data-c="task" data-d="${d}" data-id="${t.id}"`,`data-c="edtask" data-d="${d}" data-id="${t.id}"`,`data-a="deltask" data-d="${d}" data-id="${t.id}"`));
+ h+=`<form class="add" data-f="addtask" data-d="${d}"><input type="text" id="newtask" placeholder="Add a task for this day…" required><button class="btn pri">Add</button></form><p class="small muted" style="margin:10px 0 2px">Planning ahead? Add a task to any other date:</p>${addAny(d)}</div>`;
+ /* events */
+ h+=`<div class="card"><h3>📌 Add an event / important info for this day</h3><p class="hint">Exam, birthday, deadline, holiday. For birthdays, type e.g. "Sam's birthday" and tick "every year".</p>
+ <form class="add" data-f="addev" data-d="${d}" style="flex-wrap:wrap"><input type="text" name="t" placeholder="e.g. Unix exam, Dad's birthday…" required style="flex:1;min-width:180px"><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="y" style="width:16px;height:16px"> every year</label><button class="btn pri">Add</button></form></div>`;
+ /* notes */
+ const n=S.notes[d]||{};
+ h+=`<div class="card wide"><h3>🧠 Reflection</h3><div class="grid" style="margin-top:8px"><div><div class="small muted">What I learned today, in my own simple words</div><textarea data-i="note" data-d="${d}" data-k="learn">${esc(n.learn)}</textarea></div>
+ <div><div class="small muted">One thing that was hard / one thing I'm proud of</div><textarea data-i="note" data-d="${d}" data-k="win">${esc(n.win)}</textarea></div></div></div>`;
+ return h+'</div>'}
+function trackCard(k,d){const L=S.lists[k],store=k==='a'?S.course:S.rm,items=L.items;
+ const done=items.filter(x=>store[x.id]===d),next=items.find(x=>!store[x.id]);
+ const row=(x,on)=>chk(on,`data-c="trk" data-k="${k}" data-d="${d}" data-id="${x.id}"`,esc(x.t));
+ let h=`<div class="card"><h3>${esc(L.icon)} ${esc(L.name)}</h3><p class="hint">${esc(L.hint)}</p>`;
+ done.forEach(x=>h+=row(x,true));
+ if(next)h+=row(next,false);else if(!items.length)h+='<p class="muted small">Nothing here yet — <a href="#" data-a="tab" data-v="learn">add your study list</a>.</p>';else h+='<p class="ok">🎉 List finished!</p>';
+ const dn=items.filter(x=>store[x.id]).length;
+ return h+(items.length?`<p class="small muted">${dn} / ${items.length} done</p>`:'')+'</div>'}
+
+function vWeek(){
+ const m=V.wk,I=index(),wn=weekNo(m),o=S.wk[m]||(S.wk[m]={done:{},tasks:[],focus:'',wins:'',next:''});
+ const days=[];for(let i=0;i<7;i++)days.push(ds(addDays(pd(m),i)));
+ let ticks=0,studied=0;days.forEach(x=>{if(inRange(x)){ticks+=I.t[x]||0;if(I.st[x])studied++}});
+ let h=`<div class="title"><h2>Week ${wn} <span class="muted small">· ${fmtShort(days[0])} – ${fmtShort(days[6])}</span></h2>
+ <button class="btn" data-a="week" data-v="-1" ${m<=PRE_START?'disabled':''}>◀</button><button class="btn" data-a="thisweek">This week</button><button class="btn" data-a="week" data-v="1" ${m>=LAST_MON?'disabled':''}>▶</button></div>`;
+ h+='<div class="days" style="margin-bottom:14px">';
+ days.forEach(x=>{const dd=pd(x),ev=eventsOn(x),t=I.t[x]||0;
+  h+=`<button class="dtile ${x===TODAY&&LIVE?'today':''} ${inRange(x)?'':'off'}" data-a="openday" data-d="${x}"><div class="s">${DOW[dd.getDay()]}</div><div class="n">${dd.getDate()}</div><div class="s">${I.st[x]?'📚 ':''}${t} ticked ${ev.length?'🎂'.repeat(ev.some(e=>e.bd)?1:0)+(ev.some(e=>!e.bd)?'📌':''):''}</div></button>`});
+ h+='</div><div class="grid">';
+ h+=`<div class="card"><h3>This week so far</h3><p style="margin:6px 0;font-size:15px"><b>${ticks}</b> boxes ticked · studied <b>${studied}</b>/7 days</p>${bar(studied/7,'ok')}
+ <p class="hint" style="margin-top:10px">Aim for 7/7 study days (even 10-minute ones).</p>${S.habits.filter(x=>x.wk).map(x=>{const c=days.filter(dd=>S.h[dd]&&S.h[dd][x.id]).length;return `<div class="small" style="margin:6px 0">${esc(x.t)}: <b class="${c>=x.wk?'ok':''}">${c}</b> / ${x.wk}+ this week</div>`+bar(c/x.wk,c>=x.wk?'ok':'')}).join('')}
+ <div class="small muted">Weekly focus (one sentence)</div><input type="text" data-i="wnote" data-w="${m}" data-k="focus" value="${esc(o.focus)}" placeholder="This week I will focus on…"></div>`;
+ h+=`<div class="card"><h3>🎯 Weekly checklist</h3><p class="hint">Done once per week.</p>`;
+ S.wtpl.forEach(x=>h+=chk(!!o.done[x.id],`data-c="wkitem" data-w="${m}" data-k="${x.id}"`,esc(x.t)));
+ (o.tasks||[]).forEach(t=>h+=trow(t,`data-c="wktask" data-w="${m}" data-id="${t.id}"`,`data-c="edwtask" data-w="${m}" data-id="${t.id}"`,`data-a="delwtask" data-w="${m}" data-id="${t.id}"`));
+ h+=`<form class="add" data-f="addwtask" data-w="${m}"><input type="text" placeholder="Add something for this week…" required><button class="btn pri">Add</button></form></div>`;
+ h+=`<div class="card"><h3>🗓️ Tasks by day (this week)</h3><p class="hint">Click any task text to edit it. Add tasks for any date below — this week or later.</p>`;
+ let anyT=false;days.forEach(x=>{const ts=S.cus[x]||[];if(!ts.length||!inRange(x))return;anyT=true;h+=`<div class="small muted" style="margin-top:6px">${DOW[pd(x).getDay()]} ${fmtShort(x)}</div>`+ts.map(t=>trow(t,`data-c="task" data-d="${x}" data-id="${t.id}"`,`data-c="edtask" data-d="${x}" data-id="${t.id}"`,`data-a="deltask" data-d="${x}" data-id="${t.id}"`)).join('')});
+ if(!anyT)h+='<p class="muted small">No day tasks yet.</p>';
+ h+=addAny(days.includes(TODAY)?TODAY:days[0])+'</div>';
+ const evs=[];days.forEach(x=>eventsOn(x).forEach(e=>evs.push([x,e])));
+ h+=`<div class="card"><h3>📌 Dates this week</h3>${evs.length?evs.map(a=>`<p style="margin:4px 0">${fmtShort(a[0])} — ${esc(a[1].t)}</p>`).join(''):'<p class="muted small">Nothing yet. Open a day and add events (exams, deadlines, birthdays).</p>'}</div>`;
+ h+=`<div class="card wide"><h3>🧠 Weekly review</h3><div class="grid" style="margin-top:8px"><div><div class="small muted">Wins this week</div><textarea data-i="wnote" data-w="${m}" data-k="wins">${esc(o.wins)}</textarea></div><div><div class="small muted">What to change next week</div><textarea data-i="wnote" data-w="${m}" data-k="next">${esc(o.next)}</textarea></div></div></div>`;
+ return h+'</div>'}
+
+
+function vMonth(){
+ const mo=V.month,I=index(),n=new Date(YEAR,mo+1,0).getDate(),lead=(new Date(YEAR,mo,1).getDay()+6)%7,mk=YEAR+'-'+pad(mo+1);
+ const mt=S.mt[mk]||[];
+ let h=`<div class="title"><h2>${MON[mo]} ${YEAR}</h2><button class="btn" data-a="month" data-v="-1" ${mo===0?'disabled':''}>◀</button><button class="btn" data-a="thismonth">This month</button><button class="btn" data-a="month" data-v="1" ${mo===11?'disabled':''}>▶</button></div>
+ <div class="mgrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="mh">${x}</div>`).join('')}`;
+ for(let i=0;i<lead;i++)h+='<div></div>';
+ for(let i=1;i<=n;i++){const d=mk+'-'+pad(i),ts=S.cus[d]||[],ev=eventsOn(d),its=[];
+  ev.forEach(e=>its.push(`<span class="it ev">${esc(e.t)}</span>`));ts.forEach(t=>its.push(`<span class="it ${t.done?'dn':''}">• ${esc(t.t)}</span>`));
+  h+=`<button class="mcell ${d===TODAY&&LIVE?'today':''}" data-a="openday" data-d="${d}"><b>${i}</b> <span class="small muted">${I.t[d]?'✓'+I.t[d]:''}</span>${its.slice(0,3).join('')}${its.length>3?`<span class="it">+${its.length-3} more</span>`:''}</button>`}
+ h+=`</div><p class="small muted">Click a day to open it. Everything you add (tasks, events) shows here.</p><div class="grid">`;
+ h+=`<div class="card"><h3>🎯 Tasks for ${MON[mo]} (whole month)</h3><p class="hint">Bigger things: "finish SQL part 1", "submit mini-project report". Click text to edit.</p>`;
+ mt.forEach(t=>h+=trow(t,`data-c="mtask" data-m="${mk}" data-id="${t.id}"`,`data-c="edmtask" data-m="${mk}" data-id="${t.id}"`,`data-a="delmtask" data-m="${mk}" data-id="${t.id}"`));
+ h+=`<form class="add" data-f="addmtask" data-m="${mk}"><input type="text" placeholder="Add a task for ${MON[mo]}…" required><button class="btn pri">Add</button></form></div>`;
+ h+=`<div class="card"><h3>➕ Add a task to a specific date</h3><p class="hint">Any date from 28 Dec 2026 to 31 Dec 2027.</p>${addAny(mk+'-01')}</div></div>`;
+ return h}
+
+const PSTEPS=["Plan on paper: what it does, in 1 sentence","Build the smallest working version","Test it and fix the problems","Show it to one person and get feedback","Share it (GitHub / portfolio) with a simple README"];
+function vProjects(){
+ const P=S.projList;let h=`<div class="title"><h2>Projects</h2></div><div class="card"><p style="margin:0">Add things you want to build or finish. Each project gets 5 steps to tick. Finished steps count in your "boxes ticked".</p>
+ <form class="add" data-f="addproj"><input type="text" placeholder="Project name…" required><button class="btn pri">Add project</button></form></div>`;
+ P.forEach(p=>{const dn=PSTEPS.filter((x,i)=>S.pj['p'+p.id+'_'+(i+1)]).length;
+  h+=`<details open><summary><b>${esc(p.t)}</b><span class="small muted">${dn}/5</span><span style="width:100px">${bar(dn/5,dn===5?'ok':'')}</span><button class="btn x" data-a="delproj" data-id="${p.id}">✕</button></summary><div class="in">`;
+  PSTEPS.forEach((x,i)=>h+=chk(!!S.pj['p'+p.id+'_'+(i+1)],`data-c="pj" data-id="p${p.id}_${i+1}"`,esc(x)));h+='</div></details>'});
+ return h}
+function templatesCard(){
+ let h=`<div class="card" style="margin-top:14px"><h3>🔁 Daily template (repeating tasks)</h3><p class="hint">Tasks that appear on Today on the days you choose, ready to tick. Example: "Review notes" on weekdays. Tap the day letters to switch them on/off.</p>`;
+ S.dtpl.forEach(x=>h+=`<div class="trow" style="flex-wrap:wrap"><input type="text" class="tt" style="flex:1;min-width:160px" value="${esc(x.t)}" data-c="edtpl" data-id="${x.id}">${[1,2,3,4,5,6,0].map(n=>`<button class="btn sm ${x.days.includes(String(n))?'pri':''}" data-a="ttday" data-id="${x.id}" data-n="${n}">${DOW[n].slice(0,2)}</button>`).join('')}<button class="btn x" data-a="deltpl" data-id="${x.id}">✕</button></div>`);
+ h+=`<form class="add" data-f="addtpl"><input type="text" placeholder="New daily template task…" required><button class="btn pri">Add</button></form></div>
+ <div class="card" style="margin-top:14px"><h3>🎯 Weekly template</h3><p class="hint">The checklist shown on the This week page, every week.</p>`;
+ S.wtpl.forEach(x=>h+=`<div class="trow"><input type="text" class="tt" value="${esc(x.t)}" data-c="edwtpl" data-id="${x.id}"><button class="btn x" data-a="delwtpl" data-id="${x.id}">✕</button></div>`);
+ return h+`<form class="add" data-f="addwtpl"><input type="text" placeholder="New weekly checklist item…" required><button class="btn pri">Add</button></form></div>`}
+function vHelp(){return `<div class="title"><h2>How to use this planner</h2></div><div class="card guide">
+<h4>What's inside</h4>
+<ul><li><b>Today</b> — your two study lists, daily template tasks, habits, tasks, events and a short reflection.</li>
+<li><b>This week</b> — 7 day tiles, a weekly checklist, all tasks for the week, a weekly review.</li>
+<li><b>Month</b> — a calendar with tasks and events, plus month tasks.</li>
+<li><b>Habits</b> — monthly grid; edit habits; set up the <b>daily</b> and <b>weekly templates</b>.</li>
+<li><b>Projects</b> — add projects, tick 5 steps each. <b>Study lists</b> — type your own learning plan. <b>Skills</b> — rate where you stand.</li>
+<li><b>Year &amp; goals</b> — boxes ticked, heat-map, birthdays and exams, your own goals, backup.</li></ul>
+<h4>Set it up in 10 minutes</h4>
+<ol><li><b>Habits:</b> Habits tab → edit the list to what you want to do daily.</li><li><b>Study lists:</b> type your plan, one item per line, then Save.</li><li><b>Templates:</b> Habits tab → add repeating tasks (e.g. "Review notes", Mon–Fri).</li><li><b>Dates:</b> add exams, deadlines and birthdays (tick "every year").</li><li><b>Goals:</b> Year &amp; goals → add your yearly goals and milestones.</li></ol>
+<h4>Add tasks for any date</h4>
+<ul><li>Use the <b>Add task</b> form with the date box (on Today, This week, Month) — pick any date up to 31 Dec 2027.</li><li>Click task text to edit it; ✕ deletes; the checkbox ticks it.</li><li>This week: "Add something for this week". Whole month: Month → "Tasks for (month)".</li></ul>
+<h4>Your data is private</h4>
+<ul><li>Everything is saved <b>only in this browser on this computer</b>. Nothing is uploaded.</li><li>Open the file in the same browser each time. Use <b>Year &amp; goals → Download backup</b> now and then.</li></ul></div>`}
+
+function vHabits(){
+ const I=index(),mo=V.month,first=new Date(YEAR,mo,1),n=new Date(YEAR,mo+1,0).getDate();
+ let h=`<div class="title"><h2>Habits — ${MON[mo]} ${YEAR}</h2><button class="btn" data-a="month" data-v="-1" ${mo===0?'disabled':''}>◀</button><button class="btn" data-a="month" data-v="1" ${mo===11?'disabled':''}>▶</button></div>
+ <div class="card"><div class="scroll"><table><tr><th>Habit</th>`;
+ for(let i=1;i<=n;i++){const w=new Date(YEAR,mo,i).getDay();h+=`<th class="${w===0||w===6?'muted':''}">${i}</th>`}
+ h+='<th>%</th><th>🔥</th></tr>';
+ const row=(label,get,tog,id)=>{let c=0,run=0,best=0;let r=`<tr><td>${label}</td>`;
+  for(let i=1;i<=n;i++){const d=YEAR+'-'+pad(mo+1)+'-'+pad(i),on=get(d);if(on){c++;run++;best=Math.max(best,run)}else run=0;
+   r+=`<td><button class="cell ${on?'on':''} ${tog?'':'auto'}" ${tog?`data-a="hcell" data-d="${d}" data-id="${id}"`:''}>${on?'✓':''}</button></td>`}
+  return r+`<td>${Math.round(c/n*100)}%</td><td>${best}</td></tr>`};
+ h+=row('<b>📚 Studied (auto)</b>',d=>!!I.st[d],false,'');
+ S.habits.forEach(x=>h+=row(esc(x.t),d=>!!(S.h[d]&&S.h[d][x.id]),true,x.id));
+ h+=`</table></div><p class="small muted">🔥 = longest run this month. "Studied" ticks by itself when you finish a course or roadmap box.</p></div>`;
+ h+=`<div class="card" style="margin-top:14px"><h3>Edit my habits</h3><p class="hint">Rename anything. Keep the list short — 5 to 7 is plenty.</p>`;
+ S.habits.forEach(x=>h+=`<div style="display:flex;gap:8px;margin:6px 0"><input type="text" value="${esc(x.t)}" data-c="renhab" data-id="${x.id}"><button class="btn x" data-a="delhab" data-id="${x.id}" title="remove (past ticks are kept but hidden)">✕</button></div>`);
+ h+=`<form class="add" data-f="addhab"><input type="text" placeholder="New habit…" required><button class="btn pri">Add habit</button></form></div>`;return h+templatesCard()}
+
+function vYear(){
+ const I=index(),st=streak();
+ const sd=studiedDays(),sofar=daysSoFar();
+ let h=`<div class="title"><h2>Year &amp; goals — ${YEAR}</h2></div><div class="grid">`;
+ h+=`<div class="card wide"><h3>📊 How many boxes I actually ticked</h3>
+ <div style="display:flex;gap:26px;flex-wrap:wrap;margin:10px 0"><div><div class="muted small">Total boxes</div><div style="font-size:34px;font-weight:700">${I.total}</div></div>
+ <div><div class="muted small">Daily boxes</div><div style="font-size:34px;font-weight:700">${I.daily}</div></div>
+ <div><div class="muted small">Weekly boxes</div><div style="font-size:34px;font-weight:700">${I.wkT}</div></div>
+ <div><div class="muted small">Goal milestones</div><div style="font-size:34px;font-weight:700">${I.gT}</div></div>
+ <div><div class="muted small">Study days</div><div style="font-size:34px;font-weight:700">${sd}${sofar?`<span class="muted" style="font-size:16px"> / ${sofar}</span>`:''}</div></div>
+ <div><div class="muted small">Streak now / best</div><div style="font-size:34px;font-weight:700">${st.cur} / ${st.best}</div></div></div>
+ ${sofar?bar(sd/sofar,'ok')+`<p class="small muted">You studied on ${Math.round(sd/sofar*100)}% of the days so far this year.</p>`:''}`;
+ h+='<div class="heat" style="margin-top:8px">';
+ for(let w=0;w<54;w++)for(let i=0;i<7;i++){const x=ds(addDays(pd(PRE_START),w*7+i));
+  if(!inRange(x)){h+='<i class="o"></i>';continue}const t=I.t[x]||0;const l=t===0?'':t<3?'l1':t<6?'l2':t<9?'l3':'l4';
+  h+=`<i class="${l}" title="${fmtShort(x)}: ${t} ticked"></i>`}
+ h+='</div><p class="small muted">Each square is a day (Mon–Sun going down). Brighter = more boxes ticked.</p></div>';
+ /* months */
+ h+=`<div class="card"><h3>By month</h3><div class="scroll"><table><tr><th>Month</th><th>Ticked</th><th>Study days</th></tr>`;
+ let pre=0,preS=0;for(const x in I.t)if(x<'2027-01-01'&&inRange(x)){pre+=I.t[x];if(I.st[x])preS++}
+ if(pre)h+=`<tr><td>Pre-season</td><td>${pre}</td><td>${preS}</td></tr>`;
+ for(let m=0;m<12;m++){let t=0,s=0;const k=YEAR+'-'+pad(m+1);for(const x in I.t)if(x.startsWith(k)){t+=I.t[x];if(I.st[x])s++}
+  h+=`<tr><td>${MON[m]}</td><td>${t}</td><td>${s}/${new Date(YEAR,m+1,0).getDate()}</td></tr>`}
+ h+='</table></div></div>';
+ /* events + settings */
+ const evAll=S.ev.slice().sort((a,b)=>a.date.slice(5)<b.date.slice(5)?-1:1);
+ h+=`<div class="card"><h3>📌 Dates &amp; birthdays</h3>
+ `;
+ evAll.forEach(e=>h+=`<p style="margin:4px 0">${fmtShort(e.date)}${e.yearly?' (every year)':''} — ${esc(e.t)} <button class="btn x" data-a="delev" data-id="${e.id}">✕</button></p>`);
+ h+=`<form class="add" data-f="addev" data-d="${TODAY}" style="flex-wrap:wrap"><input type="date" name="d" style="width:auto" value="${TODAY}" min="${PRE_START}" max="${END}"><input type="text" name="t" placeholder="Event / deadline / exam…" required style="flex:1;min-width:150px"><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="y" style="width:16px;height:16px">every year</label><button class="btn pri">Add</button></form></div>`;
+ /* goals */
+ h+=`<div class="card wide"><h3>🎯 My goals for ${YEAR}</h3><p class="hint">Add your own goals, then break each into milestones you can tick.</p>`;
+ GOALS.forEach(g=>{const p=goalPct(g);
+  h+=`<details ${g.open?'open':''}><summary><b>${esc(g.t)}</b><span class="small muted">${pct(p)}</span><span style="width:120px">${bar(p,p>=1?'ok':'')}</span></summary><div class="in"><p class="small muted" style="margin:4px 8px">${esc(g.why)}</p>`;
+  g.ms.forEach(m=>h+=chk(!!S.goals[m[0]],`data-c="ms" data-id="${m[0]}"`,esc(m[1])));h+='</div></details>'});
+ S.cg.forEach(g=>{const p=g.ms.length?g.ms.filter(m=>m.done).length/g.ms.length:0;
+  h+=`<details open><summary><b>${esc(g.t)}</b><span class="small muted">${pct(p)}</span><span style="width:120px">${bar(p)}</span><button class="btn x" data-a="delgoal" data-id="${g.id}">✕</button></summary><div class="in">`;
+  g.ms.forEach(m=>h+=chk(m.done,`data-c="cms" data-g="${g.id}" data-id="${m.id}"`,esc(m.t)));
+  h+=`<form class="add" data-f="addcms" data-g="${g.id}"><input type="text" placeholder="Add a milestone…" required><button class="btn">Add</button></form></div></details>`});
+ h+=`<form class="add" data-f="addgoal"><input type="text" placeholder="Add my own goal for the year…" required><button class="btn pri">Add goal</button></form></div>`;
+ /* backup */
+ h+=`<div class="card wide"><h3>💾 Backup</h3><p class="hint">Your planner lives inside this browser. Save a backup file now and then (and before clearing browser data). You can also move it to another computer.</p>
+ <button class="btn pri" data-a="export">Download backup</button> <button class="btn" data-a="importpick">Restore from backup…</button> <input type="file" id="imp" accept=".json" style="display:none"> <button class="btn" data-a="reset" style="float:right">Reset everything</button></div>`;
+ return h+'</div>'}
+
+function vLearn(){
+ let h=`<div class="title"><h2>Study lists</h2></div><div class="card"><p style="margin:0">Type your own study plan: <b>one session or topic per line</b>, in the order you want to do them. The next unticked line appears on Today every day. You can rename a list and edit it any time (try not to reorder lines you already ticked).</p></div><div class="grid" style="margin-top:14px">`;
+ ['a','b'].forEach(k=>{const L=S.lists[k],store=k==='a'?S.course:S.rm,dn=L.items.filter(x=>store[x.id]).length;
+  h+=`<div class="card"><h3>${esc(L.icon)} List ${k.toUpperCase()}</h3><div class="small muted">Name</div><input type="text" value="${esc(L.name)}" data-c="lname" data-k="${k}">
+  <div class="small muted" style="margin-top:8px">Items — one per line</div><textarea id="ta_${k}" style="min-height:150px" placeholder="Chapter 1 — Introduction&#10;Chapter 2 — ...">${esc(L.items.map(x=>x.t).join('\n'))}</textarea>
+  <button class="btn pri" style="margin-top:8px" data-a="savelist" data-k="${k}">Save list</button>
+  <p class="small muted">${dn} / ${L.items.length} done</p>${bar(L.items.length?dn/L.items.length:0,'ok')}`;
+  L.items.forEach(x=>h+=chk(!!store[x.id],`data-c="trk" data-k="${k}" data-d="${V.date}" data-id="${x.id}"`,esc(x.t)+(store[x.id]?` <span class="muted small">· done ${fmtShort(store[x.id])}</span>`:'')));
+  h+='</div>'});
+ return h+'</div>'}
+function vSkills(){
+ let h=`<div class="title"><h2>Skills — where I stand</h2></div><div class="card"><p style="margin:0">Add the skills you want to grow. Rate yourself honestly (nobody sees this), set a goal for Dec 2027, and re-rate every few months.</p><p class="small muted">${SCALE.join(' · ')}</p>
+ <form class="add" data-f="addskill"><input type="text" placeholder="Skill, e.g. Public speaking, Python, Guitar…" required><button class="btn pri">Add skill</button></form></div>`;
+ if(S.sk.length){h+='<div class="card" style="margin-top:14px">';S.sk.forEach(x=>{h+=`<div class="skill"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.t)}</b><span class="small ${x.now>=x.target?'ok':'muted'}">${x.now}/5 → goal ${x.target} <button class="btn x" data-a="delskill" data-id="${x.id}">✕</button></span></div>
+  <div class="rng"><span style="width:44px">Now</span><input type="range" min="0" max="5" value="${x.now}" data-c="skl" data-id="${x.id}" data-f2="now"></div>
+  <div class="rng"><span style="width:44px">Goal</span><input type="range" min="0" max="5" value="${x.target}" data-c="skl" data-id="${x.id}" data-f2="target"></div></div>`});h+='</div>'}
+ return h}
+
+/* ============================ RENDER + EVENTS ============================ */
+function render(){
+ chrome();
+ const app=document.getElementById('app');
+ app.innerHTML=({today:vToday,week:vWeek,month:vMonth,habits:vHabits,projects:vProjects,year:vYear,learn:vLearn,skills:vSkills,help:vHelp})[V.tab]();
+ if(V.focus){const e=document.getElementById(V.focus);if(e)e.focus();V.focus=null}}
+function go(tab){V.tab=tab;try{history.replaceState(null,'','#'+tab)}catch(e){}render();window.scrollTo(0,0)}
+function setDate(s){V.date=clamp(s);V.wk=mondayOf(V.date)}
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT')return;
+ const a=t.dataset.a,v=t.dataset.v,D=t.dataset;
+ if(a==='tab'||a==='learn'||a==='month'||a==='week'||a==='day')e.preventDefault();
+ switch(a){
+  case'tab':go(v);return;
+  case'learn':V.learn=v;break;
+  case'day':setDate(ds(addDays(pd(V.date),+v)));break;
+  case'gototoday':setDate(TODAY);break;
+  case'week':V.wk=ds(addDays(pd(V.wk),7*(+v)));break;
+  case'thisweek':V.wk=mondayOf(TODAY);break;
+  case'savelist':{const L=S.lists[D.k],store=D.k==='a'?S.course:S.rm,old=L.items;const lines=document.getElementById('ta_'+D.k).value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);L.items=lines.map((t,i)=>({id:old[i]?old[i].id:uid(),t:t}));old.forEach(o=>{if(!L.items.some(n=>n.id===o.id))delete store[o.id]});break}
+  case'ttday':{const x=S.dtpl.find(z=>z.id===D.id);if(x){x.days=x.days.includes(D.n)?x.days.replace(D.n,''):x.days+D.n}break}
+  case'deltpl':S.dtpl=S.dtpl.filter(x=>x.id!==D.id);break;
+  case'delwtpl':S.wtpl=S.wtpl.filter(x=>x.id!==D.id);break;
+  case'delskill':S.sk=S.sk.filter(x=>x.id!==D.id);break;
+  case'delproj':for(let i=1;i<=5;i++)delete S.pj['p'+D.id+'_'+i];S.projList=S.projList.filter(x=>x.id!==D.id);break;
+  case'thismonth':V.month=Math.max(0,Math.min(11,pd(TODAY).getFullYear()===YEAR?pd(TODAY).getMonth():0));break;
+  case'delmtask':S.mt[D.m]=(S.mt[D.m]||[]).filter(x=>x.id!==D.id);break;
+  case'month':V.month=Math.max(0,Math.min(11,V.month+(+v)));break;
+  case'openday':setDate(D.d);V.tab='today';try{history.replaceState(null,'','#today')}catch(x){}window.scrollTo(0,0);break;
+  case'deltask':S.cus[D.d]=(S.cus[D.d]||[]).filter(x=>x.id!==D.id);break;
+  case'delwtask':S.wk[D.w].tasks=S.wk[D.w].tasks.filter(x=>x.id!==D.id);break;
+  case'delev':S.ev=S.ev.filter(x=>x.id!==D.id);if(D.id==='mom')S.mom='';break;
+  case'delhab':if(!confirm('Remove this habit? (Past ticks stay saved but are hidden.)'))return;S.habits=S.habits.filter(x=>x.id!==D.id);break;
+  case'delgoal':S.cg=S.cg.filter(x=>x.id!==D.id);break;
+  case'hcell':{const o=S.h[D.d]=S.h[D.d]||{};if(o[D.id])delete o[D.id];else o[D.id]=1;break}
+  case'export':download('planner2027-backup-'+REAL+'.json',JSON.stringify(S,null,1));return;
+  case'importpick':document.getElementById('imp').click();return;
+  case'reset':if(confirm('Delete ALL your planner data in this browser? Download a backup first!')&&confirm('Really delete everything?')){S=defaults()}else return;break;
+  default:return}
+ save();render()});
+
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='imp'){const f=t.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.habits)throw 0;S=Object.assign(defaults(),j);save();render();alert('Backup restored.')}catch(x){alert('That file is not a planner backup.')}};r.readAsText(f);return}
+ const c=t.dataset.c;if(!c)return;const D=t.dataset;
+ switch(c){
+  case'gotodate':if(t.value)setDate(t.value);break;
+  case'mom':if(!t.value)return;S.mom=t.value.slice(5);break;
+  case'hab':{const o=S.h[D.d]=S.h[D.d]||{};if(t.checked)o[D.id]=1;else delete o[D.id];break}
+  case'task':{const x=(S.cus[D.d]||[]).find(z=>z.id===D.id);if(x)x.done=t.checked;break}
+  case'sess':if(t.checked)S.course[D.id]=D.d;else delete S.course[D.id];break;
+  case'rm':if(t.checked)S.rm[D.key]=D.d;else delete S.rm[D.key];break;
+  case'wkitem':{const o=S.wk[D.w];if(t.checked)o.done[D.k]=1;else delete o.done[D.k];break}
+  case'wktask':{const x=S.wk[D.w].tasks.find(z=>z.id===D.id);if(x)x.done=t.checked;break}
+  case'ms':if(t.checked)S.goals[D.id]=1;else delete S.goals[D.id];break;
+  case'cms':{const g=S.cg.find(z=>z.id===D.g),m=g&&g.ms.find(z=>z.id===D.id);if(m)m.done=t.checked;break}
+  case'edtask':{const x=(S.cus[D.d]||[]).find(z=>z.id===D.id);if(x&&t.value.trim())x.t=t.value.trim();break}
+  case'edwtask':{const x=S.wk[D.w].tasks.find(z=>z.id===D.id);if(x&&t.value.trim())x.t=t.value.trim();break}
+  case'edmtask':{const x=(S.mt[D.m]||[]).find(z=>z.id===D.id);if(x&&t.value.trim())x.t=t.value.trim();break}
+  case'mtask':{const x=(S.mt[D.m]||[]).find(z=>z.id===D.id);if(x)x.done=t.checked;break}
+  case'pj':if(t.checked)S.pj[D.id]=1;else delete S.pj[D.id];break;
+  case'trk':{const store=D.k==='a'?S.course:S.rm;if(t.checked)store[D.id]=D.d;else delete store[D.id];break}
+  case'tt':{const o=S.tt[D.d]=S.tt[D.d]||{};if(t.checked)o[D.id]=1;else delete o[D.id];break}
+  case'lname':S.lists[D.k].name=t.value.trim()||S.lists[D.k].name;break;
+  case'edtpl':{const x=S.dtpl.find(z=>z.id===D.id);if(x&&t.value.trim())x.t=t.value.trim();break}
+  case'edwtpl':{const x=S.wtpl.find(z=>z.id===D.id);if(x&&t.value.trim())x.t=t.value.trim();break}
+  case'skl':{const x=S.sk.find(z=>z.id===D.id);if(x)x[D.f2]=+t.value;break}
+  case'renhab':{const x=S.habits.find(z=>z.id===D.id);if(x&&t.value.trim())x.t=t.value.trim();break}
+  case'skill':{const o=S.skills[D.id]=S.skills[D.id]||{};o[D.f2]=+t.value;break}
+  default:return}
+ save();render()});
+
+document.addEventListener('input',e=>{
+ const t=e.target,D=t.dataset;if(!D.i)return;
+ if(D.i==='note'){const o=S.notes[D.d]=S.notes[D.d]||{};o[D.k]=t.value}
+ if(D.i==='wnote'){const o=S.wk[D.w];o[D.k]=t.value}
+ save();chromeLite()});
+function chromeLite(){const I=index();document.getElementById('stats').firstChild.innerHTML='Boxes ticked<br><b>'+I.total+'</b>'}
+
+document.addEventListener('submit',e=>{
+ const f=e.target;if(!f.dataset.f)return;e.preventDefault();const D=f.dataset,txt=(f.querySelector('input[type=text]')||{}).value;
+ switch(D.f){
+  case'addtask':(S.cus[D.d]=S.cus[D.d]||[]).push({id:uid(),t:txt.trim(),done:false});V.focus='newtask';break;
+  case'addany':{const dd=f.elements.d.value;if(!dd||!inRange(dd)){alert('Pick a date between 28 Dec 2026 and 31 Dec 2027.');return}(S.cus[dd]=S.cus[dd]||[]).push({id:uid(),t:f.elements.t.value.trim(),done:false});break}
+  case'addmtask':(S.mt[D.m]=S.mt[D.m]||[]).push({id:uid(),t:txt.trim(),done:false});break;
+  case'addtpl':S.dtpl.push({id:uid(),t:txt.trim(),days:'0123456'});break;
+  case'addwtpl':S.wtpl.push({id:uid(),t:txt.trim()});break;
+  case'addskill':S.sk.push({id:uid(),t:txt.trim(),now:1,target:3});break;
+  case'addproj':S.projList.push({id:uid(),t:txt.trim()});break;
+  case'addwtask':S.wk[D.w].tasks.push({id:uid(),t:txt.trim(),done:false});break;
+  case'addev':{const dd=(f.elements.d&&f.elements.d.value)||D.d;S.ev.push({id:uid(),date:dd,t:f.elements.t.value.trim(),yearly:f.elements.y.checked});break}
+  case'addhab':S.habits.push({id:uid(),t:txt.trim()});break;
+  case'addgoal':S.cg.push({id:uid(),t:txt.trim(),ms:[]});break;
+  case'addcms':S.cg.find(g=>g.id===D.g).ms.push({id:uid(),t:txt.trim(),done:false});break;
+  default:return}
+ save();render()});
+
+render();
+</script>
+</body>
+</html>
